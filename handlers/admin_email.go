@@ -178,6 +178,9 @@ func AdminEmailForm(tmpl *template.Template) http.HandlerFunc {
 		if userCols.IsInactive {
 			blockedWhere += " AND COALESCE(is_inactive, false) = false"
 		}
+		if userCols.IsApproved {
+			blockedWhere += " AND COALESCE(is_approved, true) = true"
+		}
 		uRows, _ := db.Pool.Query(ctx,
 			`SELECT id, username, COALESCE(email,''), `+inactiveSel+` FROM users
 			  WHERE email IS NOT NULL AND email != '' `+blockedWhere+`
