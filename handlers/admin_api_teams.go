@@ -65,9 +65,10 @@ func AdminAPITeamResolve(w http.ResponseWriter, r *http.Request) {
 		ID          int    `json:"id"`
 		Name        string `json:"name"`
 		DisplayName string `json:"display_name"`
+		Alias       string `json:"alias"`
 	}
 	rows, err := db.Pool.Query(ctx,
-		`SELECT id, name, COALESCE(display_name,'') FROM teams WHERE sport=$1 ORDER BY COALESCE(NULLIF(display_name,''), name)`,
+		`SELECT id, name, COALESCE(display_name,''), COALESCE(alias,'') FROM teams WHERE sport=$1 ORDER BY COALESCE(NULLIF(display_name,''), name)`,
 		sport)
 	if err != nil {
 		b, _ := json.Marshal(map[string]interface{}{"ok": false, "error": err.Error()})
@@ -79,7 +80,7 @@ func AdminAPITeamResolve(w http.ResponseWriter, r *http.Request) {
 	var allTeams []teamOption
 	for rows.Next() {
 		var t teamOption
-		if err := rows.Scan(&t.ID, &t.Name, &t.DisplayName); err == nil {
+		if err := rows.Scan(&t.ID, &t.Name, &t.DisplayName, &t.Alias); err == nil {
 			allTeams = append(allTeams, t)
 		}
 	}
@@ -110,11 +111,13 @@ func lookupExistingTeam(ctx context.Context, name, sport string) int {
 		`SELECT id FROM teams WHERE name=$1 AND sport=$2`, name, sport).Scan(&id); err == nil {
 		return id
 	}
-	// 2. Alias (case-insensitive, comma-separated)
+	// 2. Alias (case-insensitive, comma-separated, trimmed)
 	if err := db.Pool.QueryRow(ctx,
 		`SELECT id FROM teams
 		 WHERE COALESCE(alias,'') != ''
-		   AND LOWER($1) = ANY(string_to_array(LOWER(alias), ','))
+		   AND LOWER(TRIM($1)) = ANY(
+		       SELECT TRIM(a) FROM unnest(string_to_array(LOWER(alias), ',')) a
+		   )
 		   AND sport=$2`, name, sport).Scan(&id); err == nil {
 		return id
 	}

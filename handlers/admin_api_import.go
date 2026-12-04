@@ -913,7 +913,9 @@ func upsertTeam(ctx context.Context, ft fdTeam, sport string) (int, bool) {
 	err = db.Pool.QueryRow(ctx,
 		`SELECT id FROM teams
 		 WHERE COALESCE(alias,'') != ''
-		   AND LOWER($1) = ANY(string_to_array(LOWER(alias), ','))
+		   AND LOWER(TRIM($1)) = ANY(
+		       SELECT TRIM(a) FROM unnest(string_to_array(LOWER(alias), ',')) a
+		   )
 		   AND sport=$2`, ft.Name, sport).Scan(&id)
 	if err == nil {
 		return id, false
