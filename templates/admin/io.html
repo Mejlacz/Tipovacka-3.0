@@ -298,8 +298,9 @@
                 <input type="hidden" name="team_mappings" id="api-team-mappings" value="" />
 
                 <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.35rem">
+                    <button type="button" class="btn btn-sm btn-primary" onclick="quickImportLM()" title="Automaticky nastaví CL, přeskočí odehrané a načte náhled">⚡ Liga mistrů</button>
                     <button type="button" class="btn btn-sm btn-secondary" onclick="apiPreview()">🔍 Náhled</button>
-                    <button type="button" id="api-action-btn" class="btn btn-sm btn-primary" onclick="apiDoAction()">📥 Načíst z football-data.org</button>
+                    <button type="button" id="api-action-btn" class="btn btn-sm btn-secondary" onclick="apiDoAction()">📥 Načíst z football-data.org</button>
                     <span id="api-preview-status" style="font-size:.8rem;color:var(--muted-d)"></span>
                 </div>
             </form>
@@ -1266,6 +1267,41 @@ function renderPreviewTable(matches){
     });
     if(cbAll) cbAll.checked = true;
 }
+
+// ── quickImportLM — 1-click přednastav CL + skip_finished + vyber soutěž ─────
+window.quickImportLM = function(){
+    // 1. Nastav sport na football
+    if(_currentSport !== 'football') window.setApiSport('football');
+
+    // 2. Nastav fd_code = CL
+    var fdInp = qs('#api-fd-code');
+    if(fdInp){ fdInp.value = 'CL'; }
+    var fdSel = qs('#api-fd-code-sel');
+    if(fdSel && fdSel.style.display !== 'none'){ fdSel.value = 'CL'; }
+
+    // 3. Zaškrtni "Přeskočit odehrané"
+    var skipCb = qs('input[name="skip_finished"]');
+    if(skipCb) skipCb.checked = true;
+
+    // 4. Vyber soutěž v dropdown — hledej LM / Champions / LM_ v názvu
+    var compSel = qs('#api-comp');
+    if(compSel && compSel.options.length > 1){
+        var best = null, bestScore = 0;
+        for(var i = 0; i < compSel.options.length; i++){
+            var txt = compSel.options[i].text.toLowerCase();
+            var score = 0;
+            if(txt.indexOf('liga mistr') >= 0) score = 10;
+            else if(txt.indexOf('champions') >= 0) score = 9;
+            else if(txt.indexOf('lm_') >= 0 || txt.indexOf('lm ') >= 0) score = 8;
+            else if(txt.indexOf('cl') >= 0) score = 5;
+            if(score > bestScore){ bestScore = score; best = compSel.options[i].value; }
+        }
+        if(best) compSel.value = best;
+    }
+
+    // 5. Spusť náhled
+    window.apiPreview();
+};
 
 // ── apiPreview ────────────────────────────────────────────────────────────────
 window.apiPreview = function(){
