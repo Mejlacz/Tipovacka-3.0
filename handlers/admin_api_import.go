@@ -576,9 +576,14 @@ func resolveOrUpsertTeam(ctx context.Context, name, sport string, mappings map[s
 	if mappings != nil {
 		if res, ok := mappings[name]; ok {
 			if res.Action == "map" || (res.Action == "" && res.TeamID > 0) {
-				// Prirazeni k existujicimu tymu — uloz alias pro pristi import
-				appendTeamAlias(context.Background(), name, res.TeamID)
-				return res.TeamID, false
+				// Ověř, že team_id skutečně existuje v DB (ochrana před zastaralým localStorage)
+				var exists bool
+				_ = db.Pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM teams WHERE id=$1)`, res.TeamID).Scan(&exists)
+				if exists {
+					appendTeamAlias(context.Background(), name, res.TeamID)
+					return res.TeamID, false
+				}
+				// team_id neexistuje — fallback na upsert (tým se vytvoří nebo najde přes alias)
 			}
 			if res.Action == "create" {
 				// Explicitní vytvoření — upsert s display_name
