@@ -551,6 +551,18 @@ func templateFuncs() template.FuncMap {
 			}
 			return out
 		},
+		// splitComma splits a string by comma and trims whitespace
+		"splitComma": func(s string) []string {
+			parts := strings.Split(s, ",")
+			var out []string
+			for _, p := range parts {
+				p = strings.TrimSpace(p)
+				if p != "" {
+					out = append(out, p)
+				}
+			}
+			return out
+		},
 		// seq generates []int{from, from+1, ..., to}
 		"seq": func(from, to int) []int {
 			if to < from {

@@ -145,15 +145,29 @@ func AdminAPITeamAlias(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := context.Background()
-	// Ověř že tým existuje a patří ke správnému sportu
-	var exists bool
-	_ = db.Pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM teams WHERE id=$1)`, req.TeamID).Scan(&exists)
-	if !exists {
+	// Ověř že tým existuje
+	var teamName, teamAlias string
+	if err := db.Pool.QueryRow(ctx, `SELECT COALESCE(display_name,name), COALESCE(alias,'') FROM teams WHERE id=$1`, req.TeamID).Scan(&teamName, &teamAlias); err != nil {
 		w.Write([]byte(`{"ok":false,"error":"team_not_found"}`))
 		return
 	}
 	appendTeamAlias(ctx, req.ApiName, req.TeamID)
-	w.Write([]byte(`{"ok":true}`))
+	// Načti aliasy po uložení
+	var newAlias string
+	_ = db.Pool.QueryRow(ctx, `SELECT COALESCE(alias,'') FROM teams WHERE id=$1`, req.TeamID).Scan(&newAlias)
+	aliases := []string{}
+	for _, a := range strings.Split(newAlias, ",") {
+		a = strings.TrimSpace(a)
+		if a != "" {
+			aliases = append(aliases, a)
+		}
+	}
+	b, _ := json.Marshal(map[string]interface{}{
+		"ok":        true,
+		"team_name": teamName,
+		"aliases":   aliases,
+	})
+	w.Write(b)
 }
 
 // ── splitTeamNames — rozdělí čárkou oddělený seznam jmen ─────────────────────
