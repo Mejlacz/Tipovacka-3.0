@@ -669,11 +669,14 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
         card.style.cssText = 'background:var(--bg3);border:1px solid var(--border-d);border-radius:8px;padding:.9rem';
         card.dataset.teamName = u.name;
 
-        // Nadpis
+        // Nadpis — pevné ID aby ho šlo najít i po card.innerHTML +=
+        var hid = 'tr-h-' + btoa(unescape(encodeURIComponent(u.name))).replace(/[^A-Za-z0-9]/g,'');
         var h = document.createElement('div');
+        h.id = hid;
         h.style.cssText = 'font-weight:700;font-size:.9rem;margin-bottom:.6rem';
         h.textContent = '❓ ' + u.name;
         card.appendChild(h);
+        function getH(){ return document.getElementById(hid) || h; }
 
         // Radio: přiřadit k existujícímu
         var r1id = 'tr-map-' + btoa(unescape(encodeURIComponent(u.name))).replace(/[^A-Za-z0-9]/g,'');
@@ -759,7 +762,7 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
                 }
                 stored[u.name] = { action: 'map', team_id: tid };
                 var label = selEl.options[selEl.selectedIndex] ? selEl.options[selEl.selectedIndex].textContent : '';
-                h.innerHTML = '✅ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ uloženo → ' + esc(label) + '</span>';
+                getH().innerHTML = '✅ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ uloženo → ' + esc(label) + '</span>';
                 // Ulož alias ihned do DB a zobraz potvrzení s aktuálními aliasy
                 fetch('/admin/api/team-alias', {
                     method: 'POST',
@@ -768,7 +771,7 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
                 }).then(function(r){ return r.json(); }).then(function(res){
                     if(res.ok && res.aliases && res.aliases.length){
                         var aliasHtml = res.aliases.map(function(a){ return '<code style="background:rgba(99,102,241,.15);color:#818cf8;border-radius:3px;padding:.05rem .3rem;font-size:.72rem">' + esc(a) + '</code>'; }).join(' ');
-                        h.innerHTML = '✅ ' + esc(u.name) + ' → <strong>' + esc(res.team_name) + '</strong>'
+                        getH().innerHTML = '✅ ' + esc(u.name) + ' → <strong>' + esc(res.team_name) + '</strong>'
                             + '<div style="margin-top:.3rem;font-size:.75rem;color:var(--muted-d)">Aliasy v DB: ' + aliasHtml + '</div>';
                     }
                 }).catch(function(){});
@@ -776,7 +779,7 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
                 var dnEl = card.querySelector('#tr-dn-' + r2id);
                 var dn = dnEl ? dnEl.value.trim() : '';
                 stored[u.name] = { action: 'create', display_name: dn };
-                h.innerHTML = '✅ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ uloženo (nový tým)</span>';
+                getH().innerHTML = '✅ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ uloženo (nový tým)</span>';
             }
             try { localStorage.setItem(lsKey, JSON.stringify(stored)); } catch(e){}
             saveBtn.textContent = '✅ Uloženo';
@@ -796,7 +799,7 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
             if(fuzzy){
                 var selEl2 = card.querySelector('#tr-sel-' + r1id);
                 if(selEl2){ selEl2.value = String(fuzzy.team.id); }
-                h.innerHTML = '❓ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(99,102,241,.18);color:#818cf8;border:1px solid rgba(99,102,241,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle" title="Automatický návrh">🤖 návrh: ' + esc(fuzzy.team.display_name || fuzzy.team.name) + '</span>';
+                getH().innerHTML = '❓ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(99,102,241,.18);color:#818cf8;border:1px solid rgba(99,102,241,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle" title="Automatický návrh">🤖 návrh: ' + esc(fuzzy.team.display_name || fuzzy.team.name) + '</span>';
             }
         }
         if(saved){
@@ -818,7 +821,7 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
                 if(mapWrap){ mapWrap.style.display = 'flex'; mapWrap.style.flexDirection = 'column'; }
                 if(nwWrap){ nwWrap.style.display = 'none'; }
                 // Zelený badge "✓ zapamatováno"
-                h.innerHTML = '❓ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ zapamatováno</span>';
+                getH().innerHTML = '❓ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ zapamatováno</span>';
             } else if(saved.action === 'create'){
                 var newRadio = card.querySelector('#' + r2id);
                 if(newRadio){ newRadio.checked = true; }
@@ -826,7 +829,7 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
                 if(nwWrap){ nwWrap.style.display = 'block'; }
                 var dnEl = card.querySelector('#tr-dn-' + r2id);
                 if(dnEl && saved.display_name) dnEl.value = saved.display_name;
-                h.innerHTML = '❓ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ zapamatováno</span>';
+                getH().innerHTML = '❓ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ zapamatováno</span>';
             }
         }
     });
