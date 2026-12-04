@@ -399,11 +399,8 @@ func AdminAPIImport(w http.ResponseWriter, r *http.Request) {
 	if selectedJSON := strings.TrimSpace(r.FormValue("selected_matches")); selectedJSON != "" {
 		var items []selMatchItem
 		if jsonErr := json.Unmarshal([]byte(selectedJSON), &items); jsonErr == nil && len(items) > 0 {
-			var teamMappings map[string]teamResolution
-			if tm := strings.TrimSpace(r.FormValue("team_mappings")); tm != "" {
-				_ = json.Unmarshal([]byte(tm), &teamMappings)
-			}
-			created, teamsNew, skipped, skipReasons, importErr := importFromSelectedMatches(ctx, items, compID, sport, teamMappings)
+			// Mappings jdou přes DB aliasy — nepotřebujeme frontend team_mappings
+			created, teamsNew, skipped, skipReasons, importErr := importFromSelectedMatches(ctx, items, compID, sport, nil)
 			if importErr != nil {
 				middleware.SetFlash(w, r, "error", "Chyba importu: "+importErr.Error())
 				http.Redirect(w, r, "/admin/io", http.StatusSeeOther)

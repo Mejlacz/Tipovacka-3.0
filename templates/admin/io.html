@@ -650,15 +650,26 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
     _resolveSelected  = selected;
     _resolveStatusEl  = statusEl;
 
-    // Načti uložené mappings z localStorage
+    // Předvyber tým z DB aliasů — allTeams obsahuje alias pole
+    // savedMappings: { "api_name": { action:"map", team_id: X } }
     var savedMappings = {};
-    try {
-        var lsKey = 'tipovacka_team_map_' + _currentSport;
-        savedMappings = JSON.parse(localStorage.getItem(lsKey) || '{}');
-    } catch(e){}
-    // Validuj: team_id musí existovat v allTeams
     var allTeamIds = {};
-    allTeams.forEach(function(t){ allTeamIds[t.id] = true; });
+    allTeams.forEach(function(t){
+        allTeamIds[t.id] = true;
+        // Projdi aliasy tohoto týmu a namapuj každý alias na tým
+        var aliases = (t.alias || '').split(',');
+        aliases.forEach(function(a){
+            a = a.trim().toLowerCase();
+            if(a) savedMappings[a] = { action: 'map', team_id: t.id, _fromDB: true };
+        });
+    });
+    // Přepiš savedMappings na case-insensitive lookup funkci
+    var _savedByAlias = savedMappings; // lowercase alias → mapping
+    savedMappings = {};
+    unknowns.forEach(function(u){
+        var key = u.name.trim().toLowerCase();
+        if(_savedByAlias[key]) savedMappings[u.name] = _savedByAlias[key];
+    });
 
     var list = qs('#team-resolve-list');
     if(!list) return;
@@ -749,9 +760,6 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
         saveBtn.style.cssText = 'margin-top:.6rem;padding:.3rem .8rem;font-size:.82rem;border-radius:6px;border:1px solid var(--border-d);background:var(--bg2);color:inherit;cursor:pointer';
         saveBtn.addEventListener('click', function(){
             var chosen = (card.querySelector('input[name="tr-action-' + esc(u.name) + '"]:checked') || {}).value;
-            var lsKey = 'tipovacka_team_map_' + _currentSport;
-            var stored = {};
-            try { stored = JSON.parse(localStorage.getItem(lsKey) || '{}'); } catch(e){}
             if(chosen === 'map'){
                 var selEl = card.querySelector('#tr-sel-' + r1id);
                 var tid = selEl ? parseInt(selEl.value, 10) : 0;
@@ -760,10 +768,9 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
                     saveBtn.style.background = 'rgba(239,68,68,.2)';
                     return;
                 }
-                stored[u.name] = { action: 'map', team_id: tid };
                 var label = selEl.options[selEl.selectedIndex] ? selEl.options[selEl.selectedIndex].textContent : '';
                 getH().innerHTML = '✅ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ uloženo → ' + esc(label) + '</span>';
-                // Ulož alias ihned do DB a zobraz potvrzení s aktuálními aliasy
+                // Ulož alias do DB a zobraz potvrzení s aktuálními aliasy
                 fetch('/admin/api/team-alias', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
@@ -774,14 +781,15 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
                         getH().innerHTML = '✅ ' + esc(u.name) + ' → <strong>' + esc(res.team_name) + '</strong>'
                             + '<div style="margin-top:.3rem;font-size:.75rem;color:var(--muted-d)">Aliasy v DB: ' + aliasHtml + '</div>';
                     }
+                    card._savedOk = true;
                 }).catch(function(){});
             } else {
                 var dnEl = card.querySelector('#tr-dn-' + r2id);
                 var dn = dnEl ? dnEl.value.trim() : '';
-                stored[u.name] = { action: 'create', display_name: dn };
                 getH().innerHTML = '✅ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ uloženo (nový tým)</span>';
+                card._savedNewTeam = dn;
+                card._savedOk = true;
             }
-            try { localStorage.setItem(lsKey, JSON.stringify(stored)); } catch(e){}
             saveBtn.textContent = '✅ Uloženo';
             saveBtn.style.background = 'rgba(34,197,94,.18)';
             saveBtn.style.color = '#22c55e';
@@ -820,16 +828,9 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
                 }
                 if(mapWrap){ mapWrap.style.display = 'flex'; mapWrap.style.flexDirection = 'column'; }
                 if(nwWrap){ nwWrap.style.display = 'none'; }
-                // Zelený badge "✓ zapamatováno"
-                getH().innerHTML = '❓ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ zapamatováno</span>';
-            } else if(saved.action === 'create'){
-                var newRadio = card.querySelector('#' + r2id);
-                if(newRadio){ newRadio.checked = true; }
-                if(mapWrap){ mapWrap.style.display = 'none'; }
-                if(nwWrap){ nwWrap.style.display = 'block'; }
-                var dnEl = card.querySelector('#tr-dn-' + r2id);
-                if(dnEl && saved.display_name) dnEl.value = saved.display_name;
-                getH().innerHTML = '❓ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ zapamatováno</span>';
+                card._savedOk = true;
+                getH().innerHTML = '✅ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ alias v DB</span>';
+                card.style.borderColor = 'rgba(34,197,94,.4)';
             }
         }
     });
@@ -861,26 +862,17 @@ window.teamResolveConfirm = function(){
     var cards   = overlay.querySelectorAll('[data-team-name]');
     var unsaved = [];
 
-    // Zkontroluj, zda jsou všechny týmy uloženy
+    // Zkontroluj, zda jsou všechny týmy uloženy (alias v DB nebo nový tým)
     cards.forEach(function(card){
-        var teamName = card.dataset.teamName;
-        var lsKey = 'tipovacka_team_map_' + _currentSport;
-        var stored = {};
-        try { stored = JSON.parse(localStorage.getItem(lsKey) || '{}'); } catch(e){}
-        if(!stored[teamName]) unsaved.push(teamName);
+        if(!card._savedOk) unsaved.push(card.dataset.teamName);
     });
 
     if(unsaved.length > 0){
-        // Upozorni na neuložené — scroll na první
         var firstCard = overlay.querySelector('[data-team-name="' + unsaved[0].replace(/"/g,'\\"') + '"]');
         if(firstCard) firstCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
         if(_resolveStatusEl) _resolveStatusEl.textContent = '⚠ ' + unsaved.length + ' týmů ještě nebylo uloženo (klikni 💾 Uložit).';
-        // Zvýrazni neuložené karty
         cards.forEach(function(card){
-            var lsKey2 = 'tipovacka_team_map_' + _currentSport;
-            var stored2 = {};
-            try { stored2 = JSON.parse(localStorage.getItem(lsKey2) || '{}'); } catch(e){}
-            if(!stored2[card.dataset.teamName]){
+            if(!card._savedOk){
                 card.style.borderColor = 'rgba(239,68,68,.5)';
                 card.style.background  = 'rgba(239,68,68,.06)';
             }
@@ -890,16 +882,9 @@ window.teamResolveConfirm = function(){
 
     overlay.style.display = 'none';
 
-    // Sestav mappings z localStorage
-    var lsKey = 'tipovacka_team_map_' + _currentSport;
-    var stored = {};
-    try { stored = JSON.parse(localStorage.getItem(lsKey) || '{}'); } catch(e){}
-    var mappings = {};
-    cards.forEach(function(card){ var n = card.dataset.teamName; if(stored[n]) mappings[n] = stored[n]; });
-
-    // Nastav team_mappings a odešli form
+    // Mappings jdou přes DB aliasy — nepotřebujeme posílat team_mappings
     var tmEl = qs('#api-team-mappings');
-    if(tmEl) tmEl.value = JSON.stringify(mappings);
+    if(tmEl) tmEl.value = '';
 
     submitImportForm(_resolveSelected.length, _resolveStatusEl);
 };
