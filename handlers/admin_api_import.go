@@ -403,13 +403,20 @@ func AdminAPIImport(w http.ResponseWriter, r *http.Request) {
 			if tm := strings.TrimSpace(r.FormValue("team_mappings")); tm != "" {
 				_ = json.Unmarshal([]byte(tm), &teamMappings)
 			}
-			created, teamsNew, skipped, importErr := importFromSelectedMatches(ctx, items, compID, sport, teamMappings)
+			created, teamsNew, skipped, skipReasons, importErr := importFromSelectedMatches(ctx, items, compID, sport, teamMappings)
 			if importErr != nil {
 				middleware.SetFlash(w, r, "error", "Chyba importu: "+importErr.Error())
 				http.Redirect(w, r, "/admin/io", http.StatusSeeOther)
 				return
 			}
 			msg := fmt.Sprintf("Import dokončen: <b>%d</b> nových zápasů, <b>%d</b> nových týmů, %d přeskočeno.", created, teamsNew, skipped)
+			if len(skipReasons) > 0 {
+				msg += "<ul style='margin:.4rem 0 0 1.2rem;font-size:.82rem'>"
+				for _, r := range skipReasons {
+					msg += "<li>" + r + "</li>"
+				}
+				msg += "</ul>"
+			}
 			middleware.SetFlash(w, r, "ok", msg)
 			http.Redirect(w, r, fmt.Sprintf("/admin/competitions/%d/matches", compID), http.StatusSeeOther)
 			return
@@ -594,10 +601,12 @@ type selMatchItem struct {
 	ScoreA  *int   `json:"score_a"`
 }
 
-func importFromSelectedMatches(ctx context.Context, items []selMatchItem, compID int, sport string, mappings map[string]teamResolution) (created, teamsNew, skipped int, err error) {
+func importFromSelectedMatches(ctx context.Context, items []selMatchItem, compID int, sport string, mappings map[string]teamResolution) (created, teamsNew, skipped int, skipReasons []string, err error) {
 	for _, m := range items {
+		label := m.Home + " vs " + m.Away
 		if m.Home == "" || m.Away == "" {
 			skipped++
+			skipReasons = append(skipReasons, "prázdný název týmu")
 			continue
 		}
 		isFinished := m.ScoreH != nil && m.ScoreA != nil
@@ -605,6 +614,7 @@ func importFromSelectedMatches(ctx context.Context, items []selMatchItem, compID
 		homeID, isNew := resolveOrUpsertTeam(ctx, m.Home, sport, mappings)
 		if homeID == 0 {
 			skipped++
+			skipReasons = append(skipReasons, label+": tym \""+m.Home+"\" nenalezen v DB")
 			continue
 		}
 		if isNew {
@@ -613,6 +623,7 @@ func importFromSelectedMatches(ctx context.Context, items []selMatchItem, compID
 		awayID, isNew := resolveOrUpsertTeam(ctx, m.Away, sport, mappings)
 		if awayID == 0 {
 			skipped++
+			skipReasons = append(skipReasons, label+": tym \""+m.Away+"\" nenalezen v DB")
 			continue
 		}
 		if isNew {
@@ -642,6 +653,7 @@ func importFromSelectedMatches(ctx context.Context, items []selMatchItem, compID
 			compID, homeID, awayID, matchDate).Scan(&existingID)
 		if existingID > 0 {
 			skipped++
+			skipReasons = append(skipReasons, label+": duplicita (zápas již existuje)")
 			continue
 		}
 
@@ -651,6 +663,7 @@ func importFromSelectedMatches(ctx context.Context, items []selMatchItem, compID
 			 VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
 			compID, homeID, awayID, matchDate, m.ScoreH, m.ScoreA, isFinished).Scan(&newMatchID); dbErr != nil {
 			skipped++
+			skipReasons = append(skipReasons, label+": DB chyba insertu ("+dbErr.Error()+")")
 			continue
 		}
 		if isFinished {
