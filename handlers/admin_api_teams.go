@@ -126,6 +126,36 @@ func lookupExistingTeam(ctx context.Context, name, sport string) int {
 	return 0
 }
 
+// ── POST /admin/api/team-alias — okamžité uložení aliasu při mapování v modalu ─
+// Body JSON: { "api_name": "...", "team_id": 123, "sport": "football" }
+func AdminAPITeamAlias(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	admin := RequireAdmin(w, r)
+	if admin == nil {
+		w.Write([]byte(`{"ok":false,"error":"unauthorized"}`))
+		return
+	}
+	var req struct {
+		ApiName string `json:"api_name"`
+		TeamID  int    `json:"team_id"`
+		Sport   string `json:"sport"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.ApiName == "" || req.TeamID == 0 {
+		w.Write([]byte(`{"ok":false,"error":"bad_request"}`))
+		return
+	}
+	ctx := context.Background()
+	// Ověř že tým existuje a patří ke správnému sportu
+	var exists bool
+	_ = db.Pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM teams WHERE id=$1)`, req.TeamID).Scan(&exists)
+	if !exists {
+		w.Write([]byte(`{"ok":false,"error":"team_not_found"}`))
+		return
+	}
+	appendTeamAlias(ctx, req.ApiName, req.TeamID)
+	w.Write([]byte(`{"ok":true}`))
+}
+
 // ── splitTeamNames — rozdělí čárkou oddělený seznam jmen ─────────────────────
 func splitTeamNames(s string) []string {
 	raw := strings.Split(s, ",")

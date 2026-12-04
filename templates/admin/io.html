@@ -758,9 +758,14 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
                     return;
                 }
                 stored[u.name] = { action: 'map', team_id: tid };
-                // Aktualizuj badge
                 var label = selEl.options[selEl.selectedIndex] ? selEl.options[selEl.selectedIndex].textContent : '';
                 h.innerHTML = '✅ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ uloženo → ' + esc(label) + '</span>';
+                // Ulož alias ihned do DB (nezáleží na dokončení importu)
+                fetch('/admin/api/team-alias', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({api_name: u.name, team_id: tid, sport: _currentSport})
+                }).catch(function(){});
             } else {
                 var dnEl = card.querySelector('#tr-dn-' + r2id);
                 var dn = dnEl ? dnEl.value.trim() : '';
