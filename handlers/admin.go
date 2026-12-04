@@ -516,6 +516,26 @@ func AdminUsersBulkAction(w http.ResponseWriter, r *http.Request) {
 		}
 		middleware.SetFlash(w, r, "ok", strconv.Itoa(count)+" uživatelů schváleno.")
 
+	case "block":
+		if !userCols.IsBlocked {
+			middleware.SetFlash(w, r, "err", "Sloupec is_blocked neexistuje v DB.")
+			break
+		}
+		var count int
+		for _, idStr := range userIDs {
+			uid, _ := strconv.Atoi(idStr)
+			if uid == 0 || uid == admin.ID {
+				continue
+			}
+			_, _ = db.Pool.Exec(ctx, `UPDATE users SET is_blocked=true WHERE id=$1`, uid)
+			var username string
+			_ = db.Pool.QueryRow(ctx, `SELECT username FROM users WHERE id=$1`, uid).Scan(&username)
+			LogAction(&admin.ID, admin.Username, "user_block", "user", &uid,
+				"Uživatel "+username+" blokován (bulk)", nil, nil)
+			count++
+		}
+		middleware.SetFlash(w, r, "ok", strconv.Itoa(count)+" uživatelů blokováno.")
+
 	case "delete":
 		var count int
 		for _, idStr := range userIDs {
