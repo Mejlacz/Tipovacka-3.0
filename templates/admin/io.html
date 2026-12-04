@@ -771,18 +771,24 @@ function openTeamResolveModal(unknowns, allTeams, selected, statusEl){
                 var label = selEl.options[selEl.selectedIndex] ? selEl.options[selEl.selectedIndex].textContent : '';
                 getH().innerHTML = '✅ ' + esc(u.name) + ' <span style="font-size:.72rem;background:rgba(34,197,94,.18);color:#22c55e;border:1px solid rgba(34,197,94,.3);border-radius:4px;padding:.05rem .4rem;font-weight:600;vertical-align:middle">✓ uloženo → ' + esc(label) + '</span>';
                 // Ulož alias do DB a zobraz potvrzení s aktuálními aliasy
+                var _csrf = (document.querySelector('input[name="_csrf"]') || {}).value || '';
                 fetch('/admin/api/team-alias', {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
+                    headers: {'Content-Type': 'application/json', 'X-CSRF-Token': _csrf},
                     body: JSON.stringify({api_name: u.name, team_id: tid, sport: _currentSport})
                 }).then(function(r){ return r.json(); }).then(function(res){
                     if(res.ok && res.aliases && res.aliases.length){
                         var aliasHtml = res.aliases.map(function(a){ return '<code style="background:rgba(99,102,241,.15);color:#818cf8;border-radius:3px;padding:.05rem .3rem;font-size:.72rem">' + esc(a) + '</code>'; }).join(' ');
                         getH().innerHTML = '✅ ' + esc(u.name) + ' → <strong>' + esc(res.team_name) + '</strong>'
                             + '<div style="margin-top:.3rem;font-size:.75rem;color:var(--muted-d)">Aliasy v DB: ' + aliasHtml + '</div>';
+                    } else if(!res.ok){
+                        getH().innerHTML = '❌ ' + esc(u.name) + ' <span style="font-size:.72rem;color:#ef4444">Chyba uložení: ' + esc(res.error||'unknown') + '</span>';
+                        return; // nenastavuj _savedOk
                     }
                     card._savedOk = true;
-                }).catch(function(){});
+                }).catch(function(e){
+                    getH().innerHTML = '❌ ' + esc(u.name) + ' <span style="font-size:.72rem;color:#ef4444">Síťová chyba</span>';
+                });
             } else {
                 var dnEl = card.querySelector('#tr-dn-' + r2id);
                 var dn = dnEl ? dnEl.value.trim() : '';
