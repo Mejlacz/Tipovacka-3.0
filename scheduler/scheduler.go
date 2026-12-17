@@ -84,10 +84,10 @@ func runEmailNotifyLoop(ctx context.Context, pool *pgxpool.Pool) {
 			log.Printf("[scheduler] email-notify panic: %v", err)
 		}
 	}()
-	// Začni za 2 minuty, pak každých 30 minut
+	// Začni za 2 minuty, pak každých 60 minut
 	time.Sleep(2 * time.Minute)
 
-	ticker := time.NewTicker(30 * time.Minute)
+	ticker := time.NewTicker(60 * time.Minute)
 	defer ticker.Stop()
 
 	for {
@@ -121,10 +121,10 @@ func notifyTime(matchDate time.Time) time.Time {
 }
 
 // shouldNotifyNow vrátí true pokud má scheduler v tomto běhu odeslat upozornění.
-// Okno je 30 minut (interval scheduleru), takže notifyTime musí padnout do (now-30min, now].
+// Okno je 60 minut (interval scheduleru), takže notifyTime musí padnout do (now-60min, now].
 func shouldNotifyNow(matchDate, now time.Time) bool {
 	nt := notifyTime(matchDate)
-	return !nt.After(now) && nt.After(now.Add(-30*time.Minute))
+	return !nt.After(now) && nt.After(now.Add(-60*time.Minute))
 }
 
 func sendMatchNotifications(ctx context.Context, pool *pgxpool.Pool) {
@@ -137,6 +137,20 @@ func sendMatchNotifications(ctx context.Context, pool *pgxpool.Pool) {
 		loc = time.UTC
 	}
 	now := time.Now().In(loc)
+
+	// Levný pre-check: existuje vůbec zápas do 24h? Pokud ne, nešahej na DB dál.
+	var upcoming int
+	_ = pool.QueryRow(ctx,
+		`SELECT COUNT(*) FROM matches
+		 WHERE is_finished = false
+		   AND match_date > $1
+		   AND match_date <= $2
+		   AND (notify_sent IS NULL OR notify_sent = false)`,
+		now, now.Add(24*time.Hour),
+	).Scan(&upcoming)
+	if upcoming == 0 {
+		return
+	}
 
 	// Načteme zápasy v okně 24h (pokryje i noční, jejichž notifyTime je dnes v 20:00
 	// ale zápas je až zítra ráno)
