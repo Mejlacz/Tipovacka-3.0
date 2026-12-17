@@ -45,6 +45,7 @@ var CompAchievements = []Achievement{
 	{ID: "c_top3", Icon: "🥉", Name: "Medailista", Desc: "TOP 3 v soutěži (min. 5 účastníků s alespoň 1 tipem).", Category: "pořadí"},
 	{ID: "c_champion", Icon: "🥇", Name: "Šampion", Desc: "1. místo v uzavřené soutěži (min. 5 účastníků).", Category: "pořadí"},
 	{ID: "c_no_exact", Icon: "😅", Name: "Žádný přesný", Desc: "Odehrál alespoň 5 tipů v soutěži bez jediného přesného výsledku.", Category: "speciální"},
+	{ID: "c_cold10",  Icon: "🥶", Name: "Mrtvá série", Desc: "10 nebodovaných tipů za sebou v jedné soutěži.", Category: "série"},
 }
 
 // userAchStats holds per-user computed data for achievement checking.
@@ -61,6 +62,7 @@ type userAchStats struct {
 	ExactDraws      int
 	Undefeated      bool
 	BigScoreExact   bool
+	MaxZeroStreak   int
 	Rank            int
 	NumParticipants int
 	CompIsActive    bool
@@ -87,6 +89,7 @@ func checkCompAchievement(id string, s userAchStats) bool {
 	case "c_top3":      return s.Rank > 0 && s.Rank <= 3 && s.NumParticipants >= 5
 	case "c_champion":  return s.Rank == 1 && s.NumParticipants >= 5 && !s.CompIsActive
 	case "c_no_exact":  return s.Exact == 0 && s.FinishedTips >= 5
+	case "c_cold10":    return s.MaxZeroStreak >= 10
 	}
 	return false
 }
@@ -286,14 +289,20 @@ func computeAllCompAchievements(ctx context.Context, compID int, compIsActive bo
 			return matchOrder[sortedFinished[i].MatchID] < matchOrder[sortedFinished[j].MatchID]
 		})
 		maxStreak, curStreak := 0, 0
+		maxZeroStreak, curZeroStreak := 0, 0
 		for _, t := range sortedFinished {
 			if *t.Points > 0 {
 				curStreak++
 				if curStreak > maxStreak {
 					maxStreak = curStreak
 				}
+				curZeroStreak = 0
 			} else {
 				curStreak = 0
+				curZeroStreak++
+				if curZeroStreak > maxZeroStreak {
+					maxZeroStreak = curZeroStreak
+				}
 			}
 		}
 
@@ -355,6 +364,7 @@ func computeAllCompAchievements(ctx context.Context, compID int, compIsActive bo
 			FullParticipation: fullParticipation,
 			HasPerfect:        hasPerfect,
 			MaxStreak:         maxStreak,
+			MaxZeroStreak:     maxZeroStreak,
 			IsRoundWinner:     isRoundWinner,
 			RoundsWon:         roundsWon,
 			ExactDraws:        exactDraws,
