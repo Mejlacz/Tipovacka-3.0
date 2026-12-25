@@ -47,6 +47,7 @@ body {
     background: linear-gradient(135deg, #080f1a 0%, var(--navy) 100%);
     color: #fff;
     padding: 0 1.5rem;
+    padding-top: env(safe-area-inset-top, 0px);
     display: flex;
     justify-content: space-between;
     align-items: stretch;
@@ -825,7 +826,7 @@ h3 { font-size: 1rem; font-weight: 700; color: var(--text-d); }
 @media (max-width: 767px) {
 
     /* ── Navbar ── */
-    .navbar { padding: 0 0.9rem; flex-wrap: wrap; align-items: center; }
+    .navbar { padding: 0 0.9rem; padding-top: env(safe-area-inset-top, 0px); flex-wrap: wrap; align-items: center; }
     .navbar-brand { padding: 0.8rem 0; flex: 1; }
     .navbar-burger { display: flex; }
 
@@ -976,6 +977,27 @@ h3 { font-size: 1rem; font-weight: 700; color: var(--text-d); }
 
     /* ── Touch-action na score inputs ── */
     .score-input { touch-action: manipulation; }
+
+    /* ── Qt-score inputs — touch-friendly (homepage quick-tip) ──
+       Originální 2.8rem je příliš malé pro palec; iOS zoomuje pod 16px. */
+    .qt-score {
+        width: 3.4rem;
+        min-height: 44px;
+        font-size: 1rem;
+        padding: 0.3rem 0.15rem;
+        touch-action: manipulation;
+    }
+    .qt-btn {
+        min-height: 44px;
+        padding: 0.4rem 0.65rem;
+        font-size: 0.9rem;
+        touch-action: manipulation;
+    }
+
+    /* ── Taktilní odezva na stisk ── */
+    .btn:active        { transform: scale(0.96);  transition: transform 0.08s; }
+    .card:active       { transform: scale(0.985); transition: transform 0.08s; }
+    .qt-row:active     { border-color: var(--accent); }
 }
 
 /* ─────────────────────────────────────────────────────────────────
@@ -1245,13 +1267,16 @@ h3 { font-size: 1rem; font-weight: 700; color: var(--text-d); }
         left: 0;
         right: 0;
         z-index: 300;
-        background: var(--navy, #0d2137);
-        border-top: 1px solid rgba(255,255,255,0.1);
+        background: rgba(13, 33, 55, 0.88);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-top: 1px solid rgba(255,255,255,0.14);
         /* iOS safe area — home bar na iPhonu X+ */
         padding-bottom: env(safe-area-inset-bottom, 0px);
-        box-shadow: 0 -2px 12px rgba(0,0,0,0.35);
+        box-shadow: 0 -2px 16px rgba(0,0,0,0.4);
     }
     .mbn-item {
+        position: relative;
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -1268,8 +1293,16 @@ h3 { font-size: 1rem; font-weight: 700; color: var(--text-d); }
     }
     .mbn-item:hover, .mbn-item:active { color: #fff; background: rgba(255,255,255,0.06); }
     .mbn-item.mbn-active { color: var(--accent, #10b981); }
+    .mbn-item.mbn-active::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 22%; right: 22%;
+        height: 2.5px;
+        background: var(--accent, #10b981);
+        border-radius: 0 0 3px 3px;
+    }
     .mbn-icon { font-size: 1.35rem; line-height: 1; }
-    .mbn-label { font-size: 0.62rem; letter-spacing: 0.01em; white-space: nowrap; }
+    .mbn-label { font-size: 0.68rem; letter-spacing: 0.01em; white-space: nowrap; }
 
     /* Hlavní obsah — přidat padding dole, aby ho spodní nav nepřekrývala */
     body.has-bottom-nav main.container {
