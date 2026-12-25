@@ -1183,7 +1183,7 @@ func AdminManual(tmpl *template.Template) http.HandlerFunc {
 			`SELECT value FROM site_config WHERE key='page_pravidla'`).Scan(&content)
 		RenderTemplate(w, r, tmpl, "manual.html", TemplateData{
 			"User":    admin,
-			"Content": template.HTML(content),
+			"Content": content,
 		})
 	}
 }

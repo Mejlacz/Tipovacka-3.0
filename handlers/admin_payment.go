@@ -145,9 +145,13 @@ func AdminPaymentOverview(tmpl *template.Template) http.HandlerFunc {
 		totalRows.Close()
 
 		paidRows, _ := db.Pool.Query(ctx,
-			`SELECT competition_id, COUNT(*) FROM competition_payments
-			 WHERE competition_id = ANY($1) AND paid = true AND excluded = false
-			 GROUP BY competition_id`, compIDs)
+			`SELECT cp.competition_id, COUNT(*)
+			 FROM competition_payments cp
+			 JOIN users u ON u.id = cp.user_id
+			 WHERE cp.competition_id = ANY($1) AND cp.paid = true AND cp.excluded = false
+			   AND COALESCE(u.is_inactive, false) = false
+			   AND COALESCE(u.is_hidden, false) = false
+			 GROUP BY cp.competition_id`, compIDs)
 		paidMap := map[int64]int{}
 		if paidRows != nil {
 			for paidRows.Next() {

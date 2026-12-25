@@ -62,7 +62,7 @@
     </div>
 
     {{/* Upload formulář */}}
-    <div class="pf-card-title"><span class="pf-icon">🖼️</span>{{tr .Lang "profile_bg"}}</div>
+    <div class="pf-card-title">{{tr .Lang "profile_bg"}}</div>
     {{if .User.BackgroundURL}}
     <form method="post" action="/profile/avatar/delete" style="margin-bottom:.75rem">
         <input type="hidden" name="_csrf" value="{{.CSRFToken}}" />
@@ -142,7 +142,7 @@
 
 {{/* ── Vzhled ── */}}
 <div class="pf-card">
-    <div class="pf-card-title"><span class="pf-icon">🎨</span>{{tr .Lang "profile_appearance_title"}}</div>
+    <div class="pf-card-title">{{tr .Lang "profile_appearance_title"}}</div>
     <p style="color:var(--muted-d);font-size:.85rem;margin:0 0 .75rem">{{tr .Lang "profile_appearance_desc"}}</p>
     <a href="/profile/appearance" class="btn btn-secondary btn-sm">{{tr .Lang "profile_appearance_btn"}}</a>
 </div>
@@ -172,9 +172,9 @@
 {{if or .User.IsOwner .User.NotifyAccess}}
 {{if .ActiveCompetitions}}
 <div class="pf-card">
-    <div class="pf-card-title"><span class="pf-icon">🔔</span>{{tr .Lang "profile_notify"}}</div>
+    <div class="pf-card-title">{{tr .Lang "profile_notify"}}</div>
     <p style="color:var(--muted-d);font-size:.82rem;margin:0 0 .75rem">
-        {{tr .Lang "profile_notify_desc"}} {{tr .Lang "profile_notify_before"}}
+        {{tr .Lang "profile_notify_desc"}} {{.NotifyHoursBefore}} {{tr .Lang "profile_notify_before"}}
     </p>
     <form method="post" action="/profile/notifications">
         <input type="hidden" name="_csrf" value="{{.CSRFToken}}" />
@@ -197,7 +197,7 @@
 {{/* ── Push notifikace ── */}}
 {{if or .User.IsOwner .User.NotifyAccess}}
 <div class="pf-card" id="push-section">
-    <div class="pf-card-title"><span class="pf-icon">📱</span>{{tr .Lang "profile_push"}}</div>
+    <div class="pf-card-title">{{tr .Lang "profile_push"}}</div>
     <p style="color:var(--muted-d);font-size:.82rem;margin:0 0 .75rem">
         {{tr .Lang "profile_push_devices_lbl"}} <strong>{{.PushDevices}}</strong> {{tr .Lang "profile_push_device_hint"}}
     </p>

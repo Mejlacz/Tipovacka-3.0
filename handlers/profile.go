@@ -159,6 +159,7 @@ func ProfilePage(tmpl *template.Template) http.HandlerFunc {
 			"Stats":              stats,
 			"ActiveCompetitions": activeComps,
 			"NotifyCompIDs":      notifyCompIDs,
+			"NotifyHoursBefore":  config.NotifyHoursBefore,
 			"PushSubs":           pushSubs,
 			"PushDevices":        len(pushSubs),
 			"Msg":                r.URL.Query().Get("msg"),

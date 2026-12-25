@@ -75,7 +75,7 @@ func PravidlaPage(tmpl *template.Template) http.HandlerFunc {
 		content := getRules(context.Background())
 		RenderTemplate(w, r, tmpl, "pravidla.html", TemplateData{
 			"User":    user,
-			"Content": template.HTML(content),
+			"Content": content,
 			"Flash":   flash,
 		})
 	}

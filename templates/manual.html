@@ -4,7 +4,7 @@
 </div>
 <div style="max-width:720px;line-height:1.7">
     {{if .Content}}
-    {{.Content}}
+    {{.Content | safeHTML}}
     {{else}}
     <p>Manuál není nastaven. <a href="/admin/pravidla/edit">Upravit pravidla</a></p>
     {{end}}

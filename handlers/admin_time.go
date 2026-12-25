@@ -138,7 +138,7 @@ func AdminTimeDiag(tmpl *template.Template) http.HandlerFunc {
 			"DiffMinutes":      diff,
 			"Example":          example,
 			"TZOverride":       override,
-			"PragueOffsetNow":  int(pragueFromLoc.Sub(utcNow).Minutes()), // aktuální offset Praha vs UTC
+			"PragueOffsetNow":  func() int { _, s := pragueFromLoc.Zone(); return s / 60 }(), // aktuální offset Praha vs UTC
 		})
 	}
 }
