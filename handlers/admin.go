@@ -1,4 +1,4 @@
-// handlers/admin.go — Tipovačka 2.0
+// handlers/admin.go — Tipovačka 3.0
 // Admin dashboard + správa soutěží a uživatelů.
 package handlers
 
@@ -30,7 +30,10 @@ func getSportLabel(sport string) string {
 	if l, ok := sportLabel[sport]; ok {
 		return l
 	}
-	return strings.Title(sport)
+	if sport == "" {
+		return sport
+	}
+	return strings.ToUpper(sport[:1]) + sport[1:]
 }
 
 // ─── GET /admin ───────────────────────────────────────────────────────────────
@@ -43,16 +46,20 @@ func AdminDashboard(tmpl *template.Template) http.HandlerFunc {
 		}
 
 		ctx := context.Background()
+
+		// Načti počty zápasů per soutěž jedním dotazem
+		matchCounts := map[int]int{}
+		mcRows, _ := db.Pool.Query(ctx, `SELECT competition_id, COUNT(*) FROM matches GROUP BY competition_id`)
+		for mcRows.Next() {
+			var cid, cnt int
+			_ = mcRows.Scan(&cid, &cnt)
+			matchCounts[cid] = cnt
+		}
+		mcRows.Close()
+
 		compRows, _ := db.Pool.Query(ctx,
 			`SELECT id, name, season, is_active, sport, sort_order FROM competitions
 			  ORDER BY is_active DESC, id DESC`)
-		var comps []*models.Competition
-		for compRows.Next() {
-			c := &models.Competition{}
-			_ = compRows.Scan(&c.ID, &c.Name, &c.Season, &c.IsActive, &c.Sport, &c.SortOrder)
-			comps = append(comps, c)
-		}
-		compRows.Close()
 
 		type compData struct {
 			Comp         *models.Competition
@@ -60,15 +67,16 @@ func AdminDashboard(tmpl *template.Template) http.HandlerFunc {
 			MatchesCount int
 		}
 		var compDataList []compData
-		for _, comp := range comps {
-			var matchCount int
-			_ = db.Pool.QueryRow(ctx, `SELECT COUNT(*) FROM matches WHERE competition_id = $1`, comp.ID).Scan(&matchCount)
+		for compRows.Next() {
+			c := &models.Competition{}
+			_ = compRows.Scan(&c.ID, &c.Name, &c.Season, &c.IsActive, &c.Sport, &c.SortOrder)
 			compDataList = append(compDataList, compData{
-				Comp:         comp,
-				SportLabel:   getSportLabel(comp.Sport),
-				MatchesCount: matchCount,
+				Comp:         c,
+				SportLabel:   getSportLabel(c.Sport),
+				MatchesCount: matchCounts[c.ID],
 			})
 		}
+		compRows.Close()
 
 		flash := middleware.GetFlash(w, r)
 		RenderTemplate(w, r, tmpl, "dashboard.html", TemplateData{

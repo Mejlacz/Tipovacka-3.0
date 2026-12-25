@@ -1,4 +1,4 @@
-// handlers/admin_extra.go — Tipovačka 2.0
+// handlers/admin_extra.go — Tipovačka 3.0
 // Správa Extra otázek: přidání/smazání/toggle otázek, přidělování bodů za odpovědi.
 package handlers
 

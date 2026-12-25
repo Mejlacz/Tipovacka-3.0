@@ -1,4 +1,4 @@
-// handlers/notify.go — Tipovačka 2.0
+// handlers/notify.go — Tipovačka 3.0
 // Sdílená logika pro okamžité odeslání emailové notifikace pro jeden zápas.
 // Volá se z AdminMatchNotifyNow; scheduler volá vlastní sendMatchNotifications.
 package handlers

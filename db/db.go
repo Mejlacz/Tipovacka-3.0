@@ -1,4 +1,4 @@
-// db/db.go — Tipovačka 2.0
+// db/db.go — Tipovačka 3.0
 // PostgreSQL connection pool via pgx/v5.
 package db
 

@@ -1,4 +1,4 @@
-// handlers/admin_api_hockey.go — Tipovačka 2.0
+// handlers/admin_api_hockey.go — Tipovačka 3.0
 // Import zápasů a výsledků z TheSportsDB (free, key="3").
 //
 // Endpoint:

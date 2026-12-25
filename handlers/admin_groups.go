@@ -1,4 +1,4 @@
-// handlers/admin_groups.go — Tipovačka 2.0
+// handlers/admin_groups.go — Tipovačka 3.0
 // Správa skupin uživatelů (pouze Owner).
 package handlers
 

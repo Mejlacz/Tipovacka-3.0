@@ -1,4 +1,4 @@
-// handlers/admin_user_import.go — Tipovačka 2.0
+// handlers/admin_user_import.go — Tipovačka 3.0
 // Import uživatelů z CSV souboru.
 // Sloupce CSV (s nebo bez hlavičky): username, email, first_name, last_name, role
 package handlers

@@ -1,4 +1,4 @@
-// handlers/admin_time.go — Tipovačka 2.0
+// handlers/admin_time.go — Tipovačka 3.0
 // Diagnostická stránka časových pásem + manuální override pro ownera.
 package handlers
 

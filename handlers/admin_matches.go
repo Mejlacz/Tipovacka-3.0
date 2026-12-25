@@ -668,7 +668,7 @@ func AdminBulkResultsForm(tmpl *template.Template) http.HandlerFunc {
 		matchRows.Close()
 		comps := comps2
 
-		flash := GetFlash(w, r)
+		flash := middleware.GetFlash(w, r)
 		RenderTemplate(w, r, tmpl, "bulk_results.html", TemplateData{
 			"User":       admin,
 			"Comps":      comps,

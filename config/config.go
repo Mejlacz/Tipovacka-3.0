@@ -1,4 +1,4 @@
-// config/config.go — Tipovačka 2.0
+// config/config.go — Tipovačka 3.0
 // Centrální konfigurace aplikace. Čte z env proměnných, fallback na defaults.
 package config
 
@@ -27,10 +27,6 @@ var (
 
 	MaxUploadBytes          int
 	AllowedImageExtensions  = map[string]bool{".jpg": true, ".jpeg": true, ".png": true, ".webp": true}
-
-	PointsExact  = 3
-	PointsWinner = 1
-	PointsMiss   = 0
 
 	// SMTP
 	SMTPHost     string
@@ -77,7 +73,7 @@ func init() {
 	NotifyHoursBefore = getEnvInt("NOTIFY_HOURS_BEFORE", 2)
 
 	GithubPAT = getEnv("GITHUB_PAT", "")
-	GithubRepo = getEnv("GITHUB_REPO", "Mejlacz/Tipovacka-2.0")
+	GithubRepo = getEnv("GITHUB_REPO", "Mejlacz/Tipovacka-3.0")
 
 	FootballAPIKey  = getEnv("FOOTBALL_API_KEY", "")
 }

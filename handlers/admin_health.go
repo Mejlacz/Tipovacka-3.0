@@ -1,4 +1,4 @@
-// handlers/admin_health.go — Tipovačka 2.0
+// handlers/admin_health.go — Tipovačka 3.0
 // Diagnostický přehled pro adminy: stav DB, počty řádků, nadcházející zápasy, audit log.
 package handlers
 

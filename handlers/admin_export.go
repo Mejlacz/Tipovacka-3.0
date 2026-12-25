@@ -1,4 +1,4 @@
-// handlers/admin_export.go — Tipovačka 2.0
+// handlers/admin_export.go — Tipovačka 3.0
 // CSV export: tipy soutěže, kompletní záloha, týmy, zápasy, uživatelé.
 // XLSX export pomocí excelize.
 package handlers

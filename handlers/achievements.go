@@ -1,4 +1,4 @@
-// handlers/achievements.go — Tipovačka 2.0
+// handlers/achievements.go — Tipovačka 3.0
 // Stránka /achievements — přehled achievementů per soutěž.
 package handlers
 

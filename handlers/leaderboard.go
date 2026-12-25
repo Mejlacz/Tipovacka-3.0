@@ -1,4 +1,4 @@
-// handlers/leaderboard.go — Tipovačka 2.0
+// handlers/leaderboard.go — Tipovačka 3.0
 // Maticový žebříček: řádky = hráči, sloupce = zápasy, buňky = tipy.
 package handlers
 
@@ -67,11 +67,6 @@ func shouldShow(target, current *models.User, seeHidden bool) bool {
 	return target.ID == current.ID
 }
 
-// GetFlash vrátí flash ze session.
-func GetFlash(w http.ResponseWriter, r *http.Request) map[string]string {
-	return middleware.GetFlash(w, r)
-}
-
 // loadAllUsers načte všechny uživatele z DB pomocí schema-aware selectu.
 // Přizpůsobuje se dostupným sloupcům (dynamická detekce při startu).
 func loadAllUsers(ctx context.Context) []*models.User {
@@ -99,7 +94,7 @@ func Leaderboard(tmpl *template.Template) http.HandlerFunc {
 			return
 		}
 
-		flash := GetFlash(w, r)
+		flash := middleware.GetFlash(w, r)
 
 		compIDStr := r.URL.Query().Get("competition_id")
 		var compID int

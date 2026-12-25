@@ -1,4 +1,4 @@
-// scheduler/scheduler.go — Tipovačka 2.0
+// scheduler/scheduler.go — Tipovačka 3.0
 // Pozadí goroutiny: automatická Neon záloha + email notifikace o nadcházejících zápasech.
 package scheduler
 

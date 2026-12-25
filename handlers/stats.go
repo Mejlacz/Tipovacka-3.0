@@ -1,4 +1,4 @@
-// handlers/stats.go — Tipovačka 2.0
+// handlers/stats.go — Tipovačka 3.0
 // Detailní statistiky tipéra per-soutěž.
 package handlers
 

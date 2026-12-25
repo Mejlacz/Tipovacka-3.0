@@ -1,4 +1,4 @@
-// handlers/admin_api_import.go — Tipovačka 2.0
+// handlers/admin_api_import.go — Tipovačka 3.0
 // Import zápasů z football-data.org API (v4).
 //
 // Endpointy:
@@ -85,6 +85,8 @@ type fdCompetition struct {
 	Type string `json:"type"`
 }
 
+var fdHTTPClient = &http.Client{Timeout: 15 * time.Second}
+
 // fdCall volá football-data.org API a dekóduje JSON do dst.
 func fdCall(path string, dst interface{}) error {
 	if config.FootballAPIKey == "" {
@@ -96,8 +98,7 @@ func fdCall(path string, dst interface{}) error {
 		return err
 	}
 	req.Header.Set("X-Auth-Token", config.FootballAPIKey)
-	client := &http.Client{Timeout: 15 * time.Second}
-	resp, err := client.Do(req)
+	resp, err := fdHTTPClient.Do(req)
 	if err != nil {
 		return fmt.Errorf("API request failed: %w", err)
 	}

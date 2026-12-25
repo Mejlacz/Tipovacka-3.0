@@ -1,4 +1,4 @@
-// handlers/admin_api_teams.go — Tipovačka 2.0
+// handlers/admin_api_teams.go — Tipovačka 3.0
 // Endpoint pro ověření / přiřazení týmů před importem zápasů.
 //
 // GET /admin/api/team-resolve

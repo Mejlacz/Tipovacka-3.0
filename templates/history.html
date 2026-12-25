@@ -89,9 +89,9 @@
         <td style="color:var(--text-d)">{{.Description}}</td>
         <td>
             {{if or .OldValue .NewValue}}
-            {{if .OldValue}}<span class="hist-val" title="{{derefStr .OldValue}}">{{truncate (derefStr .OldValue) 22}}</span>{{end}}
+            {{if .OldValue}}<span class="hist-val" title="{{strVal .OldValue}}">{{truncate (strVal .OldValue) 22}}</span>{{end}}
             {{if and .OldValue .NewValue}}<span class="hist-arrow">→</span>{{end}}
-            {{if .NewValue}}<span class="hist-val" style="color:#a7f3d0" title="{{derefStr .NewValue}}">{{truncate (derefStr .NewValue) 22}}</span>{{end}}
+            {{if .NewValue}}<span class="hist-val" style="color:#a7f3d0" title="{{strVal .NewValue}}">{{truncate (strVal .NewValue) 22}}</span>{{end}}
             {{end}}
         </td>
     </tr>

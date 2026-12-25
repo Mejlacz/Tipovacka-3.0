@@ -1,4 +1,4 @@
-// handlers/profile_ui.go — Tipovačka 2.0
+// handlers/profile_ui.go — Tipovačka 3.0
 // Správa vzhledu uživatelského rozhraní (barvy tipů, font, akcent).
 package handlers
 

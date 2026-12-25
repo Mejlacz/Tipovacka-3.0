@@ -1,4 +1,4 @@
-// handlers/extra.go — Tipovačka 2.0
+// handlers/extra.go — Tipovačka 3.0
 // Extra otázky ke soutěži — uživatelský pohled + AJAX uložení odpovědí.
 package handlers
 

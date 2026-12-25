@@ -1,4 +1,4 @@
-// handlers/admin_user_merge.go — Tipovačka 2.0
+// handlers/admin_user_merge.go — Tipovačka 3.0
 // Sloučení dvou uživatelů: přenos tipů, odpovědí, nastavení, smazání zdrojového.
 package handlers
 

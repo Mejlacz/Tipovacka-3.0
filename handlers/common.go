@@ -1,4 +1,4 @@
-// handlers/common.go — Tipovačka 2.0
+// handlers/common.go — Tipovačka 3.0
 // Společné pomocné funkce pro všechny handlery.
 package handlers
 

@@ -1,4 +1,4 @@
-// models/models.go — Tipovačka 2.0
+// models/models.go — Tipovačka 3.0
 // Go structs odpovídající DB schématu.
 package models
 

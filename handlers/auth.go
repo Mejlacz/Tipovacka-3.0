@@ -1,4 +1,4 @@
-// handlers/auth.go — Tipovačka 2.0
+// handlers/auth.go — Tipovačka 3.0
 // Registrace, login, logout, reset hesla.
 package handlers
 

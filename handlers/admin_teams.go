@@ -1,4 +1,4 @@
-// handlers/admin_teams.go - Tipovačka 2.0
+// handlers/admin_teams.go — Tipovačka 3.0
 // Správa týmů.
 package handlers
 

@@ -1,4 +1,4 @@
-// handlers/admin_audit.go — Tipovačka 2.0
+// handlers/admin_audit.go — Tipovačka 3.0
 // Audit log + Historia + Undo posledních akcí.
 package handlers
 

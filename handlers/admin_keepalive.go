@@ -1,4 +1,4 @@
-// handlers/admin_keepalive.go — Tipovačka 2.0
+// handlers/admin_keepalive.go — Tipovačka 3.0
 // Admin stránka pro ovládání GitHub Actions keepalive workflow.
 package handlers
 

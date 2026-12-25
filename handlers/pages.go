@@ -1,4 +1,4 @@
-// handlers/pages.go — Tipovačka 2.0
+// handlers/pages.go — Tipovačka 3.0
 // Statické stránky s editovatelným obsahem (Pravidla).
 package handlers
 

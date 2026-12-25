@@ -21,9 +21,13 @@ import (
 )
 
 // translateToEN přeloží text z češtiny do angličtiny přes Google Translate (free API).
-func translateToEN(text string) string {
+func translateToEN(ctx context.Context, text string) string {
 	apiURL := "https://translate.googleapis.com/translate_a/single?client=gtx&sl=cs&tl=en&dt=t&q=" + url.QueryEscape(text)
-	resp, err := http.Get(apiURL) //nolint:noctx
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, apiURL, nil)
+	if err != nil {
+		return ""
+	}
+	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		log.Printf("[translate] chyba: %v", err)
 		return ""
@@ -323,8 +327,8 @@ func AdminEmailSend(tmpl *template.Template) http.HandlerFunc {
 		finalSubject := subject
 		finalBody := body
 		if r.FormValue("translate_en") == "1" {
-			enSubject := translateToEN(subject)
-			enBody := translateToEN(body)
+			enSubject := translateToEN(r.Context(), subject)
+			enBody := translateToEN(r.Context(), body)
 			if enSubject != "" || enBody != "" {
 				finalSubject = subject + " / " + enSubject
 				finalBody = body + "\n\n---\n\n🇬🇧 English translation:\n\n" + enBody

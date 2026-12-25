@@ -1,4 +1,4 @@
-// handlers/profile.go — Tipovačka 2.0
+// handlers/profile.go — Tipovačka 3.0
 // Uživatelský profil: zobrazení, editace, změna hesla, statistiky.
 package handlers
 

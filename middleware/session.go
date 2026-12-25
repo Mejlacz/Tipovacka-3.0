@@ -1,4 +1,4 @@
-// middleware/session.go — Tipovačka 2.0
+// middleware/session.go — Tipovačka 3.0
 // Session middleware + CSRF ochrana pomocí gorilla/sessions.
 package middleware
 
