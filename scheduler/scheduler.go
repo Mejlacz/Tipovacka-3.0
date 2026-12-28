@@ -458,10 +458,6 @@ func runDataPrune(ctx context.Context, pool *pgxpool.Pool) {
 			`DELETE FROM audit_log WHERE "timestamp" < NOW() - INTERVAL '90 days'`,
 		},
 		{
-			"chat_messages (>90 dní)",
-			`DELETE FROM chat_messages WHERE created_at < NOW() - INTERVAL '90 days'`,
-		},
-		{
 			"password_reset_tokens (prošlé/použité)",
 			`DELETE FROM password_reset_tokens WHERE expires_at < NOW() OR used = true`,
 		},

@@ -60,14 +60,6 @@ func migrateSchema() {
 			is_read BOOLEAN NOT NULL DEFAULT false
 		)`,
 		`ALTER TABLE feedback ADD COLUMN IF NOT EXISTS image_url TEXT`,
-		`CREATE TABLE IF NOT EXISTS chat_messages (
-			id BIGSERIAL PRIMARY KEY,
-			user_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
-			username TEXT NOT NULL,
-			message TEXT NOT NULL,
-			created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-		)`,
-		`CREATE INDEX IF NOT EXISTS chat_messages_created_at_idx ON chat_messages(created_at DESC)`,
 		`ALTER TABLE matches ALTER COLUMN round_id DROP NOT NULL`,
 		`ALTER TABLE competition_payments ADD COLUMN IF NOT EXISTS excluded BOOL NOT NULL DEFAULT false`,
 	}
@@ -108,9 +100,6 @@ func main() {
 	// Spusť scheduler na pozadí
 	ctx := context.Background()
 	go scheduler.Start(ctx, db.Pool)
-
-	// Spusť chat hub
-	go handlers.GlobalChatHub.Run(ctx)
 
 	// Set up router
 	r := chi.NewRouter()
@@ -208,9 +197,6 @@ func main() {
 	// ── Achievements ──────────────────────────────────────────────────────────
 	r.Get("/achievements", handlers.AchievementsPage(tmpl))
 
-	// ── Chat ──────────────────────────────────────────────────────────────────
-	r.Get("/chat", handlers.ChatPage(tmpl))
-	r.Get("/chat/ws", handlers.ChatWS)
 
 	// ── Feedback ──────────────────────────────────────────────────────────────
 	r.Get("/feedback", handlers.FeedbackPage(tmpl))
