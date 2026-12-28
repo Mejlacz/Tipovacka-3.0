@@ -370,13 +370,10 @@ func SubmitTip(w http.ResponseWriter, r *http.Request) {
 
 	// Upsert tipu
 	var existingID int
-	var oldHome, oldAway int
-	wasNew := true
 	err = db.Pool.QueryRow(ctx,
-		`SELECT id, home_score, away_score FROM tips WHERE user_id = $1 AND match_id = $2`,
-		u.ID, matchID).Scan(&existingID, &oldHome, &oldAway)
+		`SELECT id FROM tips WHERE user_id = $1 AND match_id = $2`,
+		u.ID, matchID).Scan(&existingID)
 	if err == nil {
-		wasNew = false
 		_, _ = db.Pool.Exec(ctx,
 			`UPDATE tips SET home_score = $1, away_score = $2, points = NULL WHERE id = $3`,
 			homeScore, awayScore, existingID)
@@ -390,15 +387,6 @@ func SubmitTip(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-
-	var desc string
-	if wasNew {
-		desc = "Tip: " + strconv.Itoa(homeScore) + ":" + strconv.Itoa(awayScore)
-	} else {
-		desc = "Změna tipu: " + strconv.Itoa(oldHome) + ":" + strconv.Itoa(oldAway) + " → " + strconv.Itoa(homeScore) + ":" + strconv.Itoa(awayScore)
-	}
-	newVal := `{"home_score":` + strconv.Itoa(homeScore) + `,"away_score":` + strconv.Itoa(awayScore) + `}`
-	LogAction(&u.ID, u.Username, "tip_save", "tip", &existingID, desc, nil, &newVal)
 
 	http.Redirect(w, r, "/competition/"+strconv.Itoa(compID), http.StatusSeeOther)
 }
@@ -445,13 +433,10 @@ func SubmitTipAjax(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var existingID int
-	var oldHome, oldAway int
-	wasNew := true
 	err = db.Pool.QueryRow(ctx,
-		`SELECT id, home_score, away_score FROM tips WHERE user_id = $1 AND match_id = $2`,
-		u.ID, matchID).Scan(&existingID, &oldHome, &oldAway)
+		`SELECT id FROM tips WHERE user_id = $1 AND match_id = $2`,
+		u.ID, matchID).Scan(&existingID)
 	if err == nil {
-		wasNew = false
 		_, _ = db.Pool.Exec(ctx,
 			`UPDATE tips SET home_score = $1, away_score = $2, points = NULL WHERE id = $3`,
 			homeScore, awayScore, existingID)
@@ -461,15 +446,6 @@ func SubmitTipAjax(w http.ResponseWriter, r *http.Request) {
 			 VALUES ($1, $2, $3, $4, NOW()) RETURNING id`,
 			u.ID, matchID, homeScore, awayScore).Scan(&existingID)
 	}
-
-	var desc string
-	if wasNew {
-		desc = "Tip: " + strconv.Itoa(homeScore) + ":" + strconv.Itoa(awayScore)
-	} else {
-		desc = "Změna tipu: " + strconv.Itoa(oldHome) + ":" + strconv.Itoa(oldAway) + " → " + strconv.Itoa(homeScore) + ":" + strconv.Itoa(awayScore)
-	}
-	newVal := `{"home_score":` + strconv.Itoa(homeScore) + `,"away_score":` + strconv.Itoa(awayScore) + `}`
-	LogAction(&u.ID, u.Username, "tip_save", "tip", &existingID, desc, nil, &newVal)
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{

@@ -22,6 +22,7 @@ func Start(ctx context.Context, pool *pgxpool.Pool) {
 	go runEmailNotifyLoop(ctx, pool)
 	go runAutoResultsLoop(ctx, pool)
 	go runAutoInactiveLoop(ctx, pool)
+	go runDataPruneLoop(ctx, pool)
 	log.Println("[scheduler] spuštěn")
 }
 
@@ -418,6 +419,71 @@ func runAutoInactive(ctx context.Context, pool *pgxpool.Pool) {
 	}
 	if result.RowsAffected() > 0 {
 		log.Printf("[auto-inactive] označeno %d uživatelů jako neaktivní (1 rok bez přihlášení)", result.RowsAffected())
+	}
+}
+
+// ─── Data pruning loop ────────────────────────────────────────────────────────
+
+// runDataPruneLoop každý den ve 3:00 vyčistí tabulky bez pruning logiky.
+func runDataPruneLoop(ctx context.Context, pool *pgxpool.Pool) {
+	defer func() {
+		if err := recover(); err != nil {
+			log.Printf("[scheduler] data-prune panic: %v", err)
+		}
+	}()
+
+	for {
+		now := time.Now()
+		next := time.Date(now.Year(), now.Month(), now.Day(), 3, 0, 0, 0, now.Location())
+		if !next.After(now) {
+			next = next.Add(24 * time.Hour)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Until(next)):
+		}
+
+		runDataPrune(ctx, pool)
+	}
+}
+
+func runDataPrune(ctx context.Context, pool *pgxpool.Pool) {
+	pruneQueries := []struct {
+		name  string
+		query string
+	}{
+		{
+			"audit_log (>90 dní)",
+			`DELETE FROM audit_log WHERE created_at < NOW() - INTERVAL '90 days'`,
+		},
+		{
+			"chat_messages (>90 dní)",
+			`DELETE FROM chat_messages WHERE created_at < NOW() - INTERVAL '90 days'`,
+		},
+		{
+			"password_reset_tokens (prošlé/použité)",
+			`DELETE FROM password_reset_tokens WHERE expires_at < NOW() OR used = true`,
+		},
+		{
+			"feedback (přečtené >180 dní)",
+			`DELETE FROM feedback WHERE is_read = true AND created_at < NOW() - INTERVAL '180 days'`,
+		},
+		{
+			"neon_sync_log (>30 záznamů)",
+			`DELETE FROM neon_sync_log WHERE id NOT IN (SELECT id FROM neon_sync_log ORDER BY id DESC LIMIT 30)`,
+		},
+	}
+
+	for _, q := range pruneQueries {
+		result, err := pool.Exec(ctx, q.query)
+		if err != nil {
+			log.Printf("[data-prune] %s: chyba: %v", q.name, err)
+			continue
+		}
+		if result.RowsAffected() > 0 {
+			log.Printf("[data-prune] %s: smazáno %d řádků", q.name, result.RowsAffected())
+		}
 	}
 }
 

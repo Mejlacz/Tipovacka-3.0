@@ -36,7 +36,6 @@ var neonSyncTables = []string{
 	"vapid_config",
 	"backup_schedule",
 	"site_config",
-	"audit_log",
 }
 
 // InitNeonSyncTables vytvoří tabulky neon_sync_log a neon_sync_config pokud neexistují.
