@@ -105,6 +105,30 @@
 <p class="empty">Žádné soutěže.</p>
 {{end}}
 
+{{if .TableStats}}
+<h2 style="margin-top:2rem">Neon — velikosti tabulek</h2>
+<div style="overflow-x:auto;margin-top:.75rem">
+<table style="width:100%;border-collapse:collapse;font-size:.82rem">
+<thead>
+<tr style="border-bottom:1px solid var(--border-d);color:var(--muted-d)">
+    <th style="text-align:left;padding:.35rem .6rem;font-weight:600">Tabulka</th>
+    <th style="text-align:right;padding:.35rem .6rem;font-weight:600">Velikost</th>
+    <th style="text-align:right;padding:.35rem .6rem;font-weight:600">Řádků</th>
+</tr>
+</thead>
+<tbody>
+{{range .TableStats}}
+<tr style="border-bottom:1px solid rgba(255,255,255,.04)">
+    <td style="padding:.3rem .6rem;color:var(--text-d);font-family:monospace">{{.Name}}</td>
+    <td style="padding:.3rem .6rem;text-align:right;color:#34d399;white-space:nowrap">{{.Size}}</td>
+    <td style="padding:.3rem .6rem;text-align:right;color:var(--muted-d)">{{.Rows}}</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+</div>
+{{end}}
+
 <script>
 var _dashCsrf = '{{.CSRFToken}}';
 document.addEventListener('DOMContentLoaded', function() {

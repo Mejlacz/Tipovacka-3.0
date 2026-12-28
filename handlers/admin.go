@@ -78,10 +78,30 @@ func AdminDashboard(tmpl *template.Template) http.HandlerFunc {
 		}
 		compRows.Close()
 
+		type TableStat struct {
+			Name  string
+			Size  string
+			Rows  int64
+		}
+		var tableStats []TableStat
+		tsRows, tsErr := db.Pool.Query(ctx, `
+			SELECT relname, pg_size_pretty(pg_total_relation_size(oid)), n_live_tup
+			FROM pg_stat_user_tables
+			ORDER BY pg_total_relation_size(oid) DESC`)
+		if tsErr == nil {
+			for tsRows.Next() {
+				var ts TableStat
+				_ = tsRows.Scan(&ts.Name, &ts.Size, &ts.Rows)
+				tableStats = append(tableStats, ts)
+			}
+			tsRows.Close()
+		}
+
 		flash := middleware.GetFlash(w, r)
 		RenderTemplate(w, r, tmpl, "dashboard.html", TemplateData{
 			"User":              admin,
 			"CompData":          compDataList,
+			"TableStats":        tableStats,
 			"Flash":             flash,
 			"ShowDeadlineAlert": UserCanSeeDeadline(admin.ID, admin.IsOwner),
 		})
